@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>عالم يويو الخاص 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@300;500;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --soft-pink: #fff5f7;
+            --romantic-red: #d63031;
+            --deep-red: #8e0e00;
+            --gold: #d4af37;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background: radial-gradient(circle, var(--soft-pink) 0%, #ffffff 100%); overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* --- مؤثرات الخلفية --- */
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
+
+        /* --- شاشة التحميل والقفل --- */
+        #loader { position: fixed; inset: 0; background: var(--soft-pink); display: flex; align-items: center; justify-content: center; z-index: 5000; }
+        .login-card { background: white; padding: 40px; border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.05); text-align: center; width: 90%; max-width: 400px; }
+        .login-card input { width: 100%; padding: 15px; border-radius: 20px; border: 1px solid #eee; margin: 20px 0; text-align: center; font-size: 1.1rem; outline: none; }
+        
+        /* --- شاشة الانترو --- */
+        #intro-screen { position: fixed; inset: 0; background: white; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 4999; }
+        .heart-wrapper { width: 250px; height: 250px; position: relative; animation: beat 1.2s infinite; }
+        .heart-svg { fill: var(--romantic-red); filter: drop-shadow(0 0 15px var(--romantic-red)); }
+        .heart-inside { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; font-weight: bold; font-size: 0.9rem; padding: 15px; }
+        
+        .intro-text-fade { 
+            margin-top: 30px; font-size: 1.4rem; color: var(--deep-red); text-align: center; 
+            padding: 0 20px; opacity: 0; transform: translateY(20px); transition: 2s ease;
+        }
+        .intro-text-fade.visible { opacity: 1; transform: translateY(0); }
+
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        /* --- العداد --- */
+        .timer-sec { padding: 60px 20px; text-align: center; }
+        .timer-grid { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+        .timer-box { background: white; padding: 15px; border-radius: 25px; min-width: 85px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid rgba(212,175,55,0.1); }
+        .timer-box span { display: block; font-size: 2rem; font-weight: 900; color: var(--romantic-red); }
+
+        /* --- القسم الرئيسي --- */
+        .hero { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+        .hero h1 { font-size: clamp(2rem, 7vw, 4rem); color: var(--deep-red); margin-bottom: 20px; line-height: 1.4; }
+        .hero p { max-width: 850px; font-size: 1.3rem; line-height: 2.2; color: #444; margin-bottom: 40px; }
+
+        /* --- الرسالة --- */
+        .long-letter { max-width: 950px; margin: 50px auto; padding: 60px 30px; background: white; border-radius: 50px; box-shadow: 0 30px 60px rgba(0,0,0,0.03); text-align: center; line-height: 2.5; font-size: 1.4rem; }
+        .gold-highlight { color: #b8860b; font-weight: bold; text-shadow: 0 0 8px var(--gold); }
+
+        /* --- الكروت --- */
+        .cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; padding: 40px 20px; max-width: 1200px; margin: 0 auto; }
+        .flip-card { height: 320px; perspective: 1000px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .flip-card.is-flipped .card-inner { transform: rotateY(180deg); }
+        .front, .back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 35px; display: flex; align-items: center; justify-content: center; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .front { background: white; color: var(--romantic-red); font-weight: bold; border: 1px solid var(--soft-pink); }
+        .back { background: var(--romantic-red); color: white; transform: rotateY(180deg); font-size: 1.3rem; }
+
+        /* --- أزرار --- */
+        .btn-lux { background: var(--romantic-red); color: white; padding: 18px 45px; border-radius: 50px; border: none; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: 0.4s; box-shadow: 0 10px 20px rgba(214,48,49,0.2); }
+        .btn-lux:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--gold); }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 6000; }
+        .modal-box { background: white; padding: 40px; border-radius: 40px; text-align: center; width: 90%; max-width: 500px; }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: 1.2s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="loader">
+        <div class="login-card">
+            <h2 style="color: var(--romantic-red);">اهلا يا ست البنات 😁🤌</h2>
+            <p style="margin-top: 10px;">اكتبي كلمة السر عشان تدخلي عالمك</p>
+            <input type="text" id="passInput" placeholder="اكتبي كلمة السر هنا...">
+            <button class="btn-lux" onclick="unlock()">دخول يا روحي ✨</button>
+        </div>
+    </div>
+
+    <div id="intro-screen">
+        <div class="heart-wrapper">
+            <svg class="heart-svg" viewBox="0 0 32 32"><path d="M16 28.5L14.1 26.8C7.33 20.67 3 16.74 3 12.05C3 8.24 5.99 5.25 9.8 5.25C11.95 5.25 14.01 6.25 15.35 7.81L16 8.58L16.65 7.81C17.99 6.25 20.05 5.25 22.2 5.25C26.01 5.25 29 8.24 29 12.05C29 16.74 24.67 20.67 17.9 26.81L16 28.5Z"/></svg>
+            <div class="heart-inside">
+                <p>يويو مكانك الطبيعي في قلبي 🏠❤️</p>
+                <p style="margin-top:10px;">بعشقك 💓</p>
+            </div>
+        </div>
+        <div class="intro-text-fade" id="introMsg">يويو… استعدي لدخول عالم معمول مخصوص ليكي ي روح قلبي 🥰</div>
+        <button class="btn-lux" id="enterBtn" style="display:none; margin-top:30px;" onclick="goMain()">ادخلي عالم الحب ✨</button>
+    </div>
+
+    <main id="main-content" style="display:none;">
+        
+        <section class="timer-sec reveal">
+            <h2 style="color:var(--deep-red); font-size:1.8rem;">من يوم 6 / 11 / 2025 وحياتي بدأت 😍</h2>
+            <div class="timer-grid">
+                <div class="timer-box"><span id="m_val">0</span>شهور</div>
+                <div class="timer-box"><span id="d_val">0</span>أيام</div>
+                <div class="timer-box"><span id="h_val">0</span>ساعات</div>
+                <div class="timer-box"><span id="min_val">0</span>دقائق</div>
+                <div class="timer-box"><span id="s_val">0</span>ثواني</div>
+            </div>
+            <p style="font-weight:bold; color:var(--romantic-red);">يويو + حودة = قصة ملهاش نهاية 🤭♥️♥️</p>
+        </section>
+
+        <section class="hero">
+            <h1 class="reveal">يويو … يا أجمل حاجة حصلت في حياة حودة 😍</h1>
+            <h2 class="reveal" style="font-size:3rem; color:var(--romantic-red); margin:15px 0;">بحبك ❤️</h2>
+            <p class="reveal">يا روحي.. يا قلبي.. يا حياتي.. يا كل دنيتي.. يا نعمة ربنا اللي نزلت عليا فجأة. انتي أهم شخص في العالم بالنسبة لي وعمري ما هسيبك ابداً.</p>
+            <button class="btn-lux reveal" onclick="document.getElementById('letter').scrollIntoView()">اضغطي هنا يا كتكوته 🥰</button>
+        </section>
+
+        <section class="long-letter reveal" id="letter">
+            <h2 style="color:var(--romantic-red); margin-bottom:40px;">هنا بقي ي روحي هعترفلك ب كلام جاي من قلبي 🌚♥️</h2>
+            يويو… يا قلبي… يا كل حياتي… 💖 <br><br>
+            من أول يوم عرفتك فيه، وأنا حاسس إن قلبي اكتشف معنى جديد للحياة… معنى كان ناقصني طول الوقت… وده انتي اللي كمّلتيه بجد ي روح قلبي 🤭♥️♥️ <br><br>
+            يويو… يا روحي… كل ثانية بتمر وأنا جنبك بحس إن فرحان ومبسوط اوييييييييي اني معاكي واني اخترت الشخص الصح 🌚🤭♥️♥️ <br><br>
+            ضحكتك… صوتك… ابتسامتك… لما بتناديني "حودة" بحس إن الدنيا كلها اتجمعت في كلمة واحدة، كلمة صغيرة… بس معناها أكبر من الكون كله 😁♥️♥️♥️♥️ <br><br>
+            بحب كل حاجة فيك… كل تفاصيلك الصغيرة والكبيرة..... 🤭 <br>
+            لما تفرحي بحس إن ضحكتك هي الشمس اللي بتنور حياتي 😍 <br>
+            لما بتسكتّي وتتأملي… بحس بالسلام، بحس بالسكينة، بحس إني أخيرًا في المكان الصح ولأول مره أعمل حاجه صح في حياتي أصلا 😂♥️♥️ <br><br>
+            يويو… يا حياتي… أنا مش بحبك بالكلام بس… أنا بحبك بكل ثانية في قلبي، بكل نبضة، بكل حلم بعيشه…😘 <br>
+            بحس إنك سبب وجودي… سبب ضحكتي… سبب أي حاجة حلوة حصلتلي أو هتحصللي 🥹♥️♥️ <br>
+            كل ثانية بتمر، حبي ليكي بيكبر… وكل يوم بحس إني محظوظ أكتر إنك في حياتي 🤭🥰♥️♥️ <br><br>
+            أوعدك يا روح قلبي… إني أكون سندك قبل ما أكون فرحتك، أكون أمانك قبل ما أكون ضحكتك، أكون جنبك قبل ما أكون نفسي 🥹 <br>
+            وكل مرة تسمعيني أقولك "بحبك"، حسي بيه يكون حقيقي… حقيقي زي الشمس بتنور النهار، زي القمر بيضوي الليل، زي النجوم كلها بتلمع فوقنا ✨ <br><br>
+            يويو… يا كتكوته… لو رجع بيا الزمن ألف مرة… كل مرة هختارك والله 🤭 <br>
+            لو الدنيا اتقلبت… أنا هفضل أحبك بل أعشقك 😍 <br>
+            لو سألتيني قد إيه بحبك… هقولك: قد عدد نبضات قلبي… ومش هتخلص أبدًا 😁 <br><br>
+            أنتِ مش بس حبيبتي… أنتِ دنيتي، حلمي، مستقبلي… كل حاجة حلوة حصلتلي وكل اللي هيحصل بعد كده. <br>
+            كل لحظة معاك… كل كلمة منك… كل ضحكة منك… بتحسسني إني عايش في حلم جميل جدًا مش عايز أصحى منه. <br><br>
+            بحبك… بحبك… بحبك… بحبكككككك <br>
+            بحبك أكتر من أي كلام في الدنيا، أكتر من كل مشاعرها، أكتر من أي حاجة ممكن تتوصف أو تتكتب… <br>
+            انتِ يويو… انتِ كل اللي نفسي أعيشه طول حياتي 💌💖 <br><br>
+            <span class="gold-highlight" style="font-size:2rem;">وأختم ب اني اقولك بعشقك بإدمان 🥹♥️♥️♥️♥️♥️</span>
+        </section>
+
+        <div class="cards-container">
+            <script>
+                const confessions = [
+                    "يويو… أنا بعشقك أكتر من أي كلام يتوصف🥹♥️",
+                    "أنا كل يوم بسمع صوتك بكون مبسووووط أويييييي 🌚",
+                    "يا روحي وجودك جنبي بالدنيا كلها 🤭",
+                    "يا قلبي انتي اختصار السعادة😁",
+                    "حياتي بقت أجمل بيكي😍",
+                    "أنا مش بس بحبك… أنا بعشقك بل بدمنك 🥹♥️"
+                ];
+                confessions.forEach(txt => {
+                    document.write(`<div class="flip-card" onclick="this.classList.toggle('is-flipped')">
+                        <div class="card-inner">
+                            <div class="front"><h3>اضغطي على الكارت يا روحي 💕</h3></div>
+                            <div class="back"><p>${txt}</p></div>
+                        </div>
+                    </div>`);
+                });
+            </script>
+        </div>
+
+        <section style="text-align:center; padding:100px 0;">
+            <p style="margin-bottom:15px;">اضغطي ي روحي 🤭</p>
+            <button class="btn-lux" onclick="openPopup('p1')">ماتفتحيش المفاجأة غير لما تبتسمي 😁</button>
+            <div style="height:50px;"></div>
+            <button class="btn-lux" onclick="openPopup('p2')">فيه سر ليكي ي يويووو 🤭</button>
+        </section>
+
+        <footer style="padding:100px 20px; text-align:center; background:var(--soft-pink);">
+            <h1 class="reveal">يويو… دي مش صفحة ويب… دي حتة من قلبي معمولة مخصوص عشانك ♥️</h1>
+            <h2 class="reveal" style="color:var(--romantic-red); margin-top:30px;">حودة بيعشقك💖</h2>
+        </footer>
+    </main>
+
+    <div class="modal" id="p1">
+        <div class="modal-box">
+            <p>يويو يا روحي… وعد مني ليكي إني أفضل جنبك دايمًا، وأكون أمانك وضحكتك وسندك… بعشقك يا كتكوته 🤭♥️</p>
+            <p style="margin-top:15px; color:var(--gold);">اضغطي ي حياتي 🤭</p>
+            <button class="btn-lux" onclick="closePopup('p1')">اقفلي يا قلبي 💞</button>
+        </div>
+    </div>
+    <div class="modal" id="p2">
+        <div class="modal-box">
+            <p style="font-size:1.5rem; color:var(--romantic-red);">السر.....حودة واقع في حبك رسمي ومفيش رجوع 🥹♥️♥️♥️</p>
+            <button class="btn-lux" style="margin-top:20px;" onclick="closePopup('p2')">حطي سري في بير واقفلي ي روحي🌚</button>
+        </div>
+    </div>
+
+    <script>
+        function unlock() {
+            if(document.getElementById('passInput').value === "بعشقك ي يويو") {
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('intro-screen').style.display = 'flex';
+                setTimeout(() => {
+                    document.getElementById('introMsg').classList.add('visible');
+                    setTimeout(() => { document.getElementById('enterBtn').style.display = 'inline-block'; }, 2000);
+                }, 500);
+            } else { alert("غلط يا كتكوته 😉"); }
+        }
+
+        function goMain() {
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            startTimer();
+        }
+
+        function startTimer() {
+            const start = new Date("2025-11-06T00:00:00");
+            setInterval(() => {
+                const now = new Date();
+                let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+                let days = now.getDate() - start.getDate();
+                if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+                const diff = now - start;
+                document.getElementById('m_val').innerText = months;
+                document.getElementById('d_val').innerText = days;
+                document.getElementById('h_val').innerText = Math.floor((diff / (1000*60*60)) % 24);
+                document.getElementById('min_val').innerText = Math.floor((diff / (1000*60)) % 60);
+                document.getElementById('s_val').innerText = Math.floor((diff / 1000) % 60);
+            }, 1000);
+        }
+
+        // --- جزيئات الخلفية ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let pts = [];
+        class P {
+            constructor() { this.x = Math.random()*canvas.width; this.y = canvas.height+20; this.s = Math.random()*15+10; this.v = Math.random()*1+0.5; this.e = Math.random()>0.5?'🌸':'💗'; }
+            draw() { ctx.font = this.s+"px serif"; ctx.fillText(this.e, this.x, this.y); }
+            update() { this.y -= this.v; this.x += Math.sin(this.y/50); }
+        }
+        function anim() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            if(pts.length<35) pts.push(new P());
+            pts.forEach((p,i) => { p.update(); p.draw(); if(p.y<-20) pts.splice(i,1); });
+            requestAnimationFrame(anim);
+        }
+        anim();
+
+        function openPopup(id) { 
+            document.getElementById(id).style.display = 'flex';
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+        function closePopup(id) { document.getElementById(id).style.display = 'none'; }
+
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if(el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
